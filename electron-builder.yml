@@ -1,0 +1,42 @@
+appId: com.chatgpt.image.studio
+productName: ChatGPT Image Studio
+copyright: Copyright © 2024 ChatGPT Image Studio
+
+directories:
+  output: release
+  buildResources: build
+
+files:
+  - dist/**/*
+  - dist-electron/**/*
+  - node_modules/**/*
+  - package.json
+
+extraResources:
+  - from: storage
+    to: storage
+  - from: templates
+    to: templates
+
+win:
+  target:
+    - target: nsis
+      arch:
+        - x64
+    - target: portable
+      arch:
+        - x64
+  icon: public/icon.ico
+  artifactName: "${productName}-${version}-${arch}.${ext}"
+
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: ChatGPT Image Studio
+  installerIcon: public/icon.ico
+  uninstallerIcon: public/icon.ico
+
+portable:
+  artifactName: "${productName}-${version}-portable.${ext}"

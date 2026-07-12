@@ -1,0 +1,153 @@
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "windows"]
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Project {
+  id          String   @id @default(uuid())
+  name        String
+  slug        String   @unique
+  niche       String
+  description String   @default("")
+  outputRoot  String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  tasks           Task[]
+  referenceImages ReferenceImage[]
+  chatSessions    ChatSession[]
+}
+
+model ReferenceImage {
+  id          String   @id @default(uuid())
+  projectId   String
+  filename    String
+  path        String
+  hash        String?
+  size        Int?
+  mimeType    String?
+  createdAt   DateTime @default(now())
+
+  project     Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  tasks       Task[]
+  taskRefs    TaskReferenceImage[]
+}
+
+model TaskReferenceImage {
+  id        String   @id @default(uuid())
+  taskId    String
+  imageId   String
+  order     Int      @default(0)
+  createdAt DateTime @default(now())
+
+  task      Task           @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  image     ReferenceImage @relation(fields: [imageId], references: [id], onDelete: Cascade)
+
+  @@unique([taskId, imageId])
+}
+
+model Task {
+  id               String   @id @default(uuid())
+  projectId        String
+  name             String
+  prompt           String   @default("")
+  status           String   @default("DRAFT")
+  referenceImageId String?
+  referenceImagePath String?
+  outputCount      Int      @default(1)
+  styleDirection   String?
+  category         String?
+  editInstruction  String?
+  folderName       String?
+  note             String?
+  customFolderPath String?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  project         Project              @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  referenceImage  ReferenceImage?      @relation(fields: [referenceImageId], references: [id], onDelete: SetNull)
+  referenceImages TaskReferenceImage[]
+  assets          Asset[]
+  runs            Run[]
+  promptVersions  PromptVersion[]
+  queueJobs       QueueJob[]
+}
+
+model PromptVersion {
+  id        String   @id @default(uuid())
+  taskId    String
+  prompt    String
+  version   Int
+  createdAt DateTime @default(now())
+
+  task      Task     @relation(fields: [taskId], references: [id], onDelete: Cascade)
+}
+
+model Run {
+  id              String   @id @default(uuid())
+  taskId          String
+  status          String   @default("PENDING")
+  startedAt       DateTime @default(now())
+  completedAt     DateTime?
+  errorMessage    String?
+  assetsGenerated Int      @default(0)
+  runLog          String?
+
+  task            Task     @relation(fields: [taskId], references: [id], onDelete: Cascade)
+}
+
+model Asset {
+  id        String   @id @default(uuid())
+  taskId    String
+  filename  String
+  path      String
+  hash      String?  @unique
+  size      Int?
+  mimeType  String?
+  status    String   @default("PENDING")
+  createdAt DateTime @default(now())
+
+  task      Task     @relation(fields: [taskId], references: [id], onDelete: Cascade)
+}
+
+model QueueJob {
+  id        String   @id @default(uuid())
+  taskId    String
+  priority  Int      @default(0)
+  status    String   @default("WAITING")
+  createdAt DateTime @default(now())
+  startedAt DateTime?
+  endedAt   DateTime?
+
+  task      Task     @relation(fields: [taskId], references: [id], onDelete: Cascade)
+}
+
+model AppSetting {
+  id    String @id @default("app_settings")
+  key   String @unique
+  value String
+}
+
+model ChatSession {
+  id              String   @id @default(uuid())
+  projectId       String
+  category        String
+  conversationUrl String
+  gptId           String?
+  conversationId  String?
+  description     String?
+  isActive        Boolean  @default(true)
+  lastUsedAt      DateTime?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  project         Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@unique([projectId, category])
+  @@index([projectId])
+}

@@ -1,0 +1,9 @@
+import log from 'electron-log'
+
+// Configure electron-log
+log.transports.file.level = 'info'
+log.transports.console.level = 'debug'
+log.transports.file.maxSize = 5 * 1024 * 1024 // 5MB
+log.transports.file.format = '[{y}-{m}-{d} {h}:{i}:{s}.{ms}] [{level}] {text}'
+
+export default log

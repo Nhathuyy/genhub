@@ -1,0 +1,11 @@
+node_modules/
+dist/
+dist-electron/
+release/
+.electron-user-data/
+.git-work/
+.env
+*.log
+.DS_Store
+*.db
+*.db-journal

@@ -1,0 +1,4 @@
+project	category	task_name	prompt	reference_image	edit_instruction	output_count	folder_name	status	note	style_direction
+Summer Collection 2024	Fashion	Product Photo 1	Generate a professional product photo of a white cotton t-shirt on a clean background. Include natural studio lighting with soft shadows.			4	batch-001	DRAFT	First batch of summer collection	Studio Lighting
+Summer Collection 2024	Fashion	Product Photo 2	Generate a professional product photo of denim shorts on a clean background. Show texture and details clearly.		4	batch-001	DRAFT		Natural Light
+Summer Collection 2024	Fashion	Lifestyle Shot 1	Generate a lifestyle photo showing the summer collection in a beach setting. Warm, sunny atmosphere.		2	lifestyle-001	DRAFT	For social media	Dramatic Shadows
